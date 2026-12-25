@@ -43,6 +43,22 @@ offline_kit already stores data offline, so Firestore's own cache is not needed:
 FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: false);
 ```
 
+## Large or slow pushes
+
+Each push transaction writes up to `pushBatchSize` changes (default 100) and
+must finish within `transactionTimeout` (default 30 seconds). On very slow
+networks, use smaller batches:
+
+```dart
+FirestoreSyncAdapter(FirebaseFirestore.instance, pushBatchSize: 25);
+```
+
+## Testing
+
+The adapter is tested on a real Android device against the Firestore
+emulator: see
+[integration/firestore_emulator_test](https://github.com/Fayziddin2000/offline_kit/tree/main/integration/firestore_emulator_test).
+
 ## Document format
 
 | Field | Type | Meaning |

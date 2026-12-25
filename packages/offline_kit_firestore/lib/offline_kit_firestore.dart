@@ -41,6 +41,14 @@ class FirestoreSyncAdapter implements SyncAdapter {
   /// because server timestamps of concurrent writes can arrive out of order.
   final Duration overlap;
 
+  /// How many changes one Firestore transaction writes. Smaller batches
+  /// finish faster on slow networks; each batch must complete within
+  /// [transactionTimeout].
+  final int pushBatchSize;
+
+  /// How long one push transaction may take before it fails.
+  final Duration transactionTimeout;
+
   /// Creates an adapter. Use [collectionRef] to keep each user's data under
   /// their own path (recommended).
   FirestoreSyncAdapter(
@@ -51,7 +59,10 @@ class FirestoreSyncAdapter implements SyncAdapter {
     )?
     collectionRef,
     this.overlap = const Duration(seconds: 30),
-  }) : collectionRef = collectionRef ?? ((db, name) => db.collection(name));
+    this.pushBatchSize = 100,
+    this.transactionTimeout = const Duration(seconds: 30),
+  }) : assert(pushBatchSize > 0 && pushBatchSize <= 500),
+       collectionRef = collectionRef ?? ((db, name) => db.collection(name));
 
   // Cursor format: "<micros>" = high-water mark (next pull starts with
   // overlap), "p<micros>|<docId>" = next page of the same pull.
@@ -114,10 +125,11 @@ class FirestoreSyncAdapter implements SyncAdapter {
     final rejected = <SyncChange, String>{};
     // Transactions read before writing, so the server keeps the newest
     // version (last-write-wins) even if devices push out of order.
-    for (var i = 0; i < changes.length; i += 100) {
+    for (var i = 0; i < changes.length; i += pushBatchSize) {
+      final end = i + pushBatchSize;
       final chunk = changes.sublist(
         i,
-        i + 100 > changes.length ? changes.length : i + 100,
+        end > changes.length ? changes.length : end,
       );
       try {
         await _write(chunk);
@@ -143,7 +155,8 @@ class FirestoreSyncAdapter implements SyncAdapter {
         for (final c in changes)
           collectionRef(firestore, c.collection).doc(c.id),
       ];
-      final snapshots = [for (final r in refs) await tx.get(r)];
+      // Read in parallel: one network round trip instead of one per document.
+      final snapshots = await Future.wait([for (final r in refs) tx.get(r)]);
       for (var i = 0; i < changes.length; i++) {
         final c = changes[i];
         final stored = (snapshots[i].data()?['updatedAt'] as num?)?.toInt();
@@ -155,7 +168,7 @@ class FirestoreSyncAdapter implements SyncAdapter {
           'serverUpdatedAt': FieldValue.serverTimestamp(),
         });
       }
-    });
+    }, timeout: transactionTimeout);
   }
 
   static Timestamp _ts(int micros) =>

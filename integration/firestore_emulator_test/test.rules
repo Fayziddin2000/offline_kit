@@ -1,0 +1,17 @@
+rules_version = '2';
+// Rules for the emulator test: same shape checks as
+// packages/offline_kit_firestore/firestore.rules.example, without auth,
+// plus a title that the server always refuses (to test rejected pushes).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{collection}/{docId} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if
+        request.resource.data.keys().hasOnly(['data', 'updatedAt', 'deleted', 'serverUpdatedAt'])
+        && request.resource.data.updatedAt is int
+        && request.resource.data.serverUpdatedAt == request.time
+        && request.resource.data.data.get('title', '') != 'FORBIDDEN';
+    }
+  }
+}
