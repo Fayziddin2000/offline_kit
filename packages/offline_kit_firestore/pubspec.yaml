@@ -1,6 +1,6 @@
 name: offline_kit_firestore
 description: "Cloud Firestore sync adapter for offline_kit: transactional last-write-wins pushes and server-timestamp cursors for offline-first Flutter apps."
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/Fayziddin2000/offline_kit/tree/main/packages/offline_kit_firestore
 issue_tracker: https://github.com/Fayziddin2000/offline_kit/issues
 topics:
@@ -19,7 +19,7 @@ dependencies:
   flutter:
     sdk: flutter
   offline_kit: ^0.1.0
-  cloud_firestore: ^6.0.0
+  cloud_firestore: ">=6.0.0 <8.0.0"
 
 dev_dependencies:
   flutter_lints: ^6.0.0

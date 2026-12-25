@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 // The app itself is empty: the tests live in integration_test/.
 void main() => runApp(
-  const MaterialApp(
-    home: Scaffold(
-      body: Center(child: Text('offline_kit_firestore emulator test')),
-    ),
+  const Directionality(
+    textDirection: TextDirection.ltr,
+    child: Center(child: Text('offline_kit_firestore emulator test')),
   ),
 );
