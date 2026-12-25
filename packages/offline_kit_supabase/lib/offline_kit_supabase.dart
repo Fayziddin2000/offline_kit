@@ -30,6 +30,13 @@ class SupabaseSyncAdapter implements SyncAdapter {
   /// are never skipped. Re-read records that did not change are ignored.
   final int seqOverlap;
 
+  /// Whether a signed-in user is required (true for `sql/setup.sql`, whose
+  /// Row Level Security only allows signed-in users). Without a session the
+  /// adapter throws [SupabaseSignInRequiredException], so changes stay
+  /// queued and are pushed once the user signs in, instead of being refused
+  /// by the server as permission errors.
+  final bool requireSignIn;
+
   /// Creates an adapter. Change [table] and [pushFunction] only if you
   /// renamed them in `sql/setup.sql`.
   SupabaseSyncAdapter(
@@ -37,12 +44,14 @@ class SupabaseSyncAdapter implements SyncAdapter {
     this.table = 'offline_records',
     this.pushFunction = 'offline_kit_push',
     this.seqOverlap = 1000,
+    this.requireSignIn = true,
   });
 
   // Cursor format: "123" = high-water mark (next pull starts with overlap),
   // "p123" = continue right after seq 123 (next page of the same pull).
   @override
   Future<PullResult> pull(PullRequest request) async {
+    _checkSignedIn();
     final raw = request.cursor ?? '0';
     final continuing = raw.startsWith('p');
     final mark = int.parse(continuing ? raw.substring(1) : raw);
@@ -81,6 +90,7 @@ class SupabaseSyncAdapter implements SyncAdapter {
 
   @override
   Future<PushResult> push(List<SyncChange> changes) async {
+    _checkSignedIn();
     try {
       await _send(changes);
       return const PushResult.ok();
@@ -106,6 +116,12 @@ class SupabaseSyncAdapter implements SyncAdapter {
     return PushResult(rejected: rejected);
   }
 
+  void _checkSignedIn() {
+    if (requireSignIn && client.auth.currentSession == null) {
+      throw const SupabaseSignInRequiredException();
+    }
+  }
+
   Future<void> _send(List<SyncChange> changes) => client.rpc(
     pushFunction,
     params: {'changes': changes.map((c) => c.toJson()).toList()},
@@ -119,4 +135,16 @@ class SupabaseSyncAdapter implements SyncAdapter {
         code.startsWith('23') || // integrity constraint violation
         code == '42501'; // insufficient privilege / RLS
   }
+}
+
+/// Thrown by [SupabaseSyncAdapter] when no user is signed in. Sync is retried
+/// later; queued changes are kept.
+class SupabaseSignInRequiredException implements Exception {
+  /// Creates the exception.
+  const SupabaseSignInRequiredException();
+
+  @override
+  String toString() =>
+      'SupabaseSignInRequiredException: sign in before syncing; '
+      'changes stay queued until then.';
 }

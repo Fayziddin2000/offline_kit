@@ -10,6 +10,7 @@ workspace:
   - packages/offline_kit_supabase
   - packages/offline_kit_firestore
   - integration/firestore_emulator_test
+  - integration/supabase_test
 
 # Encrypted SQLite (SQLite3MultipleCiphers) for the tests in this workspace.
 # Apps that use offline_kit must add the same block to their own pubspec.yaml.

@@ -1,0 +1,20 @@
+name: supabase_test
+description: "Runs offline_kit_supabase against a local Supabase stack."
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  offline_kit: ^0.1.0
+  offline_kit_supabase: ^0.1.0
+  supabase: ^2.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

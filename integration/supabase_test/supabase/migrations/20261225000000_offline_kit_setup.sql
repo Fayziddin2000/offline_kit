@@ -1,0 +1,1 @@
+../../../../packages/offline_kit_supabase/sql/setup.sql

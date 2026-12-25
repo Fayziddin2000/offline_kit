@@ -38,6 +38,11 @@
 
    Call `kit.clearAll()` and `kit.close()` on sign-out.
 
+   Writes made before sign-in (for example when the app starts offline) are
+   kept: without a session the adapter throws
+   `SupabaseSignInRequiredException`, sync is retried later, and the queued
+   changes are pushed once the user signs in.
+
 ## Sharing data between users
 
 `setup.sql` scopes every row to `auth.uid()`. To share a collection, for example within a team, change the `using` / `with check` expressions of the policy and the `user_id` value in `offline_kit_push` to match your access model.
@@ -49,6 +54,12 @@
 | `table` | `offline_records` | Table name, if you renamed it |
 | `pushFunction` | `offline_kit_push` | Push function name, if you renamed it |
 | `seqOverlap` | `1000` | Sequence numbers re-read at the start of each sync, to catch out-of-order commits |
+| `requireSignIn` | `true` | Wait for a signed-in user before syncing. Set to `false` only if your own policies allow anonymous access |
+
+## Testing
+
+The adapter and `setup.sql` are tested against a local Supabase stack:
+see [integration/supabase_test](https://github.com/Fayziddin2000/offline_kit/tree/main/integration/supabase_test).
 
 ## License
 
