@@ -1,0 +1,18 @@
+name: offline_kit_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+workspace:
+  - packages/offline_kit
+  - packages/offline_kit/example
+  - packages/offline_kit_supabase
+  - packages/offline_kit_firestore
+
+# Encrypted SQLite (SQLite3MultipleCiphers) for the tests in this workspace.
+# Apps that use offline_kit must add the same block to their own pubspec.yaml.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

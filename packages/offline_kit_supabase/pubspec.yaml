@@ -1,0 +1,22 @@
+name: offline_kit_supabase
+description: "Supabase and Postgres sync adapter for offline_kit: per-user Row Level Security, last-write-wins pushes and gap-free sequence cursors."
+version: 0.1.0
+repository: https://github.com/Fayziddin2000/offline_kit/tree/main/packages/offline_kit_supabase
+issue_tracker: https://github.com/Fayziddin2000/offline_kit/issues
+topics:
+  - offline
+  - sync
+  - supabase
+  - postgres
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  offline_kit: ^0.1.0
+  supabase: ^2.6.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

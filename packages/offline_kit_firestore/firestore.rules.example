@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // offline_kit data under users/{uid}/{collection}/{docId}
+    match /users/{uid}/{collection}/{docId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['data', 'updatedAt', 'deleted', 'serverUpdatedAt'])
+        && request.resource.data.updatedAt is int
+        && request.resource.data.serverUpdatedAt == request.time;
+    }
+  }
+}

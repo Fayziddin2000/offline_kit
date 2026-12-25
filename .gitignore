@@ -1,0 +1,8 @@
+.dart_tool/
+build/
+*.iml
+.idea/
+pubspec.lock
+packages/offline_kit/example/server/server_data.json
+.flutter-plugins-dependencies
+.flutter-plugins

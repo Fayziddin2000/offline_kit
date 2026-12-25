@@ -1,0 +1,38 @@
+name: offline_kit
+description: "Offline-first storage for Flutter: encrypted SQLite, JSON collections with reactive queries, and outbox sync with REST, Supabase or Firestore with conflict resolution."
+version: 0.1.0
+repository: https://github.com/Fayziddin2000/offline_kit/tree/main/packages/offline_kit
+issue_tracker: https://github.com/Fayziddin2000/offline_kit/issues
+topics:
+  - offline
+  - sync
+  - database
+  - encryption
+  - storage
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.38.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  connectivity_plus: ^7.3.2
+  drift: ^2.34.4
+  flutter_secure_storage: ^11.2.0
+  http: ^1.7.0
+  meta: ^1.16.0
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  sqlite3: ^3.5.2
+  uuid: ^4.7.0
+  workmanager: ^0.10.10
+
+dev_dependencies:
+  build_runner: ^2.15.1
+  drift_dev: ^2.34.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
